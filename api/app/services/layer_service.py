@@ -9,6 +9,7 @@ from app.core.time import utcnow
 from app.models.layer import InitialLayerOrder, Layer, Workspace
 from app.schemas.layer import LayerBadge, LayerCreate, LayerNotice, LayerUpdate
 from app.services.geoserver_client import GeoServerClient, GeoServerError
+from app.services.layer_metadata_seed import ensure_layer_metadata
 
 INFOBOX_TEMPLATES = {
     'municipio', 'punto', 'punto_municipio',
@@ -214,6 +215,7 @@ def create_layer(
     layer = Layer(**row)
     session.add(layer)
     session.flush()
+    ensure_layer_metadata(session, layer, updated_by)
     return layer
 
 
@@ -293,6 +295,7 @@ def find_or_create_auto_leaf(
         if label:
             soft_deleted.label = label
         session.flush()
+        ensure_layer_metadata(session, soft_deleted, updated_by)
         return soft_deleted, True
 
     validate_layer_against_geoserver(session, workspace_alias, geoserver_layer)
@@ -324,6 +327,7 @@ def find_or_create_auto_leaf(
     )
     session.add(leaf)
     session.flush()
+    ensure_layer_metadata(session, leaf, updated_by)
     return leaf, True
 
 
@@ -397,6 +401,7 @@ def update_layer(
         setattr(layer, key, value)
     layer.updated_by = updated_by
     session.flush()
+    ensure_layer_metadata(session, layer, updated_by)
     return layer
 
 
@@ -544,6 +549,7 @@ def restore_layer(session: Session, layer: Layer, restored_by: str | None) -> No
     layer.deleted_by = None
     layer.updated_by = restored_by
     session.flush()
+    ensure_layer_metadata(session, layer, restored_by)
 
 
 def purge_layer(session: Session, layer: Layer) -> None:

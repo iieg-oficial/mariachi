@@ -9,6 +9,15 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.172.1] - 2026-11-30
+
+### Corregido
+
+- **Dar de alta una capa ya le crea su ficha de metadatos.** El CMS respondía «Metadata '<capa>' no
+  encontrada» en cada capa nueva, porque la ficha solo nacía con la carga masiva. Ahora se crea al dar
+  de alta, editar la capa o restaurarla, y no pisa una ficha que ya exista. Las opciones que comparten
+  capa (cultivos, establecimientos de salud) comparten una sola ficha, con el nombre del grupo.
+
 ## [2.172.0] - 2026-11-27
 
 ### Agregado
