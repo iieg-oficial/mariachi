@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, Empty, Layout, Select, Space, Switch, Table, Tooltip, Typography } from 'antd';
-import { CloudUploadOutlined } from '@ant-design/icons';
+import { BgColorsOutlined, CloudUploadOutlined } from '@ant-design/icons';
 import SearchWithFilters, { FilterField } from '@shared/components/SearchWithFilters';
 import { useAuth } from '@shared/contexts/useAuth';
 import useIsMobile from '@shared/hooks/useIsMobile';
+import PalettesModal from '@features/sextante/components/palettes/PalettesModal';
 import PageHeader from '@features/sextante/components/PageHeader';
 import StyleDetail from '@features/sextante/components/StyleDetail';
 import { buildColumns } from '@features/sextante/utils/stylesColumns';
@@ -29,6 +30,7 @@ export default function StylesPage() {
     const [alias, setAlias] = useState(ALL);
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
+    const [palettesOpen, setPalettesOpen] = useState(false);
     const { workspaces, styles, summaries, loading, error } = useAllStyles(includeGlobal);
     const columns = useMemo(() => buildColumns(summaries), [summaries]);
     const canBatch = SLD_EDIT_PERMISSIONS.some(can);
@@ -91,7 +93,17 @@ export default function StylesPage() {
         </Button>
     ));
 
-    const actions = isMobile ? batchButton : <>{searchBox}{batchButton}</>;
+    const openPalettes = () => setPalettesOpen(true);
+    const palettesButton = canBatch && (isMobile ? (
+        <Tooltip title="Paletas">
+            <Button shape="circle" icon={<BgColorsOutlined />} aria-label="Paletas" onClick={openPalettes} />
+        </Tooltip>
+    ) : (
+        <Button shape="round" icon={<BgColorsOutlined />} onClick={openPalettes}>Paletas</Button>
+    ));
+    const buttons = <>{batchButton}{palettesButton}</>;
+
+    const actions = isMobile ? buttons : <>{searchBox}{buttons}</>;
 
     return (
         <Content style={{ padding: isMobile ? 6 : 24 }}>
@@ -122,6 +134,7 @@ export default function StylesPage() {
                     locale={{ emptyText: <Empty description={loading ? 'Cargando…' : 'Sin estilos'} /> }}
                 />
             </Space>
+            {canBatch && <PalettesModal open={palettesOpen} onClose={() => setPalettesOpen(false)} />}
         </Content>
     );
 }

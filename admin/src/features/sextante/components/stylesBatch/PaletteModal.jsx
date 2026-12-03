@@ -1,13 +1,13 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Button, Empty, Modal, Segmented, Space, Spin, Tooltip, Typography } from 'antd';
+import { useMemo, useState } from 'react';
+import { Button, Modal, Segmented, Space, Tooltip, Typography } from 'antd';
 import { ArrowLeftOutlined, BgColorsOutlined } from '@ant-design/icons';
 import { message } from '@shared/services/message';
-import { fetchPalettes } from '@features/mapalab-layers/hooks/useSldEditor';
+import usePalettes from '@features/sextante/hooks/usePalettes';
+import PaletteCatalog from '@features/sextante/components/palettes/PaletteCatalog';
 import { classCount, severityOf } from '@features/sextante/utils/stylesBatchTable';
-import ColorRamp from './ColorRamp';
 import CustomRamp from './CustomRamp';
+import PaletteDropArea from './PaletteDropArea';
 import PaletteFile, { PALETTE_FILE } from './PaletteFile';
-import { PaletteGrid, PaletteTile } from './PaletteTile';
 
 const { Text } = Typography;
 
@@ -28,7 +28,7 @@ const familyName = (name) => name
     .toLowerCase();
 
 export default function PaletteModal({ row, onPick, onClose }) {
-    const [palettes, setPalettes] = useState(null);
+    const { palettes, usos } = usePalettes();
     const [severity, setSeverity] = useState(severityOf(row?.paleta));
     const [mode, setMode] = useState(row?.colores_propios ? 'propia' : 'catalogo');
     const [custom, setCustom] = useState(() => (row?.colores_propios ? row.colores : []));
@@ -36,19 +36,15 @@ export default function PaletteModal({ row, onPick, onClose }) {
     const [file, setFile] = useState(null);
     const [dragging, setDragging] = useState(false);
 
-    useEffect(() => {
-        fetchPalettes().then(setPalettes).catch(() => setPalettes([]));
-    }, []);
-
     const classes = row ? classCount(row.cortes_texto) : 0;
     const diverging = row?.orientacion === 'Central';
 
-    const options = useMemo(() => (palettes || []).filter((palette) => {
+    const subset = useMemo(() => (palette) => {
         if (palette.colors.length < classes) return false;
         if (diverging) return palette.tipo === 'divergente';
         return palette.tipo !== 'divergente' && palette.name.endsWith(`_${severity}`)
             && (palette.n_classes === null || palette.n_classes === classes);
-    }), [palettes, classes, diverging, severity]);
+    }, [classes, diverging, severity]);
 
     const openCustom = (colors) => {
         setCustom(colors);
@@ -56,17 +52,20 @@ export default function PaletteModal({ row, onPick, onClose }) {
         setMode('propia');
     };
 
+    const takeFile = (picked) => {
+        if (!PALETTE_FILE.test(picked.name)) {
+            message.error('Elige un Excel (.xlsx) o un CSV');
+            return;
+        }
+        setFile(picked);
+        setMode('archivo');
+    };
+
     const drop = (event) => {
         event.preventDefault();
         setDragging(false);
         const dropped = event.dataTransfer?.files?.[0];
-        if (!dropped) return;
-        if (!PALETTE_FILE.test(dropped.name)) {
-            message.error('Suelta un Excel (.xlsx) o un CSV');
-            return;
-        }
-        setFile(dropped);
-        setMode('archivo');
+        if (dropped) takeFile(dropped);
     };
 
     const dropZone = {
@@ -95,23 +94,18 @@ export default function PaletteModal({ row, onPick, onClose }) {
                     />
                 </Tooltip>
             </div>
-            {palettes === null && <Spin />}
-            {palettes !== null && options.length === 0 && (
-                <Empty description={`No hay colores de ${classes} clases con esa severidad`} />
-            )}
-            <PaletteGrid>
-                {options.map((palette) => (
-                    <PaletteTile
-                        key={palette.name}
-                        label={familyName(palette.name)}
-                        selected={!row?.colores_propios && palette.name === row?.paleta}
-                        onClick={() => onPick({ paleta: palette.name, colores_propios: '' })}
-                    >
-                        <ColorRamp colors={palette.colors.slice(0, classes)} stretch />
-                    </PaletteTile>
-                ))}
-            </PaletteGrid>
-            <Text type="secondary">Para usar tus paletas, arrastra aquí su tabla (CSV o Excel).</Text>
+            <PaletteCatalog
+                palettes={palettes}
+                usos={usos}
+                subset={subset}
+                selected={row?.colores_propios ? undefined : row?.paleta}
+                labelOf={(palette) => familyName(palette.name)}
+                maxColors={classes}
+                showTipo={false}
+                emptyText={`No hay colores de ${classes} clases con esa severidad`}
+                onPick={(palette) => onPick({ paleta: palette.name, colores_propios: '' })}
+            />
+            <PaletteDropArea dragging={dragging} onFile={takeFile} />
         </>
     );
 
@@ -129,13 +123,7 @@ export default function PaletteModal({ row, onPick, onClose }) {
             <div
                 {...dropZone}
                 data-testid="palette-drop"
-                style={{
-                    display: 'grid',
-                    gap: 16,
-                    borderRadius: 8,
-                    outline: dragging ? '2px dashed var(--ant-color-primary)' : 'none',
-                    outlineOffset: 6,
-                }}
+                style={{ display: 'grid', gap: 16 }}
             >
                 {mode === 'catalogo' && catalog}
                 {mode === 'propia' && <CustomRamp key={customKey} initial={custom} classes={classes} onPick={onPick} />}

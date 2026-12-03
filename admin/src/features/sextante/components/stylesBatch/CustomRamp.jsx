@@ -11,7 +11,7 @@ const initialColors = (initial, classes) => (
     initial?.length ? initial : Array.from({ length: Math.max(classes, 1) }, () => FALLBACK)
 );
 
-export default function CustomRamp({ initial, classes, onPick }) {
+export default function CustomRamp({ initial, classes, onPick, submitLabel = 'Usar estos colores', busy = false }) {
     const [colors, setColors] = useState(() => initialColors(initial, classes));
 
     const setColor = (index, hex) => setColors((prev) => prev.map((c, i) => (i === index ? hex : c)));
@@ -46,11 +46,11 @@ export default function CustomRamp({ initial, classes, onPick }) {
                 ))}
                 <Button shape="round" icon={<PlusOutlined />} onClick={add}>Color</Button>
             </Space>
-            {colors.length !== classes && (
+            {classes !== undefined && colors.length !== classes && (
                 <Text type="warning">Hay {colors.length} colores y {classes} clases en los cortes</Text>
             )}
-            <Button type="primary" shape="round" onClick={() => onPick({ colores_propios: colors.join(' ') })}>
-                Usar estos colores
+            <Button type="primary" shape="round" loading={busy} onClick={() => onPick({ colores_propios: colors.join(' ') })}>
+                {submitLabel}
             </Button>
         </Space>
     );

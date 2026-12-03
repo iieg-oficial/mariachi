@@ -11,6 +11,19 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ## [No publicado]
 
+### Agregado
+
+- Catálogo de paletas en **Estilos (SLD)**: botón **Paletas** junto a **Cargar en lote** para buscar, crear,
+  editar y borrar paletas sin entrar a una capa. Cada paleta dice en cuántas capas se usa y en cuáles, y se
+  filtra por en uso o sin uso; una paleta en uso no se puede borrar.
+- Las paletas viven en la tabla `paletas` (migración `pal3t4s0001`, sembrada desde `paletas_simbologia.csv`).
+  El uso sale del último borrador SLD de cada estilo, por nombre o por colores.
+
+### Cambiado
+
+- En el modal de colores del lote, el catálogo tiene buscador e insignia de uso, y la zona para soltar el CSV o
+  Excel es un recuadro punteado que también abre el selector de archivos.
+
 ### Corregido
 
 - Un CSV de paletas que pasó por Excel ya no da colores equivocados ni pierde paletas: si el hex quedó
