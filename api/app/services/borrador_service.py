@@ -21,6 +21,7 @@ from app.services.mapalab_notifier import notify_tree_changed
 from app.services.mapalab_public_cache import notify_eventos_changed, notify_home_changed
 from app.services.sld_generator import (
     build_boundary_sld_xml,
+    build_categorized_sld_xml,
     build_point_sld_xml,
     build_sld_xml,
 )
@@ -259,9 +260,7 @@ def _apply_layer_stats(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
-def _apply_sld(
-    _db: Session, dataengine_db: Session, borrador: Borrador, _approver_email: str,
-) -> dict:
+def sld_de_borrador(_db: Session, dataengine_db: Session, borrador: Borrador) -> tuple[str, str, str]:
     data = borrador.data or {}
     resource_id = borrador.resource_id or ''
     if ':' not in resource_id:
@@ -375,6 +374,29 @@ def _apply_sld(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Modelo SLD inválido: {exc}",
             ) from exc
+    elif shape == 'categorized':
+        missing = [k for k in ('layer_name', 'attribute', 'categorias', 'colors') if not data.get(k)]
+        if missing:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Faltan campos en data: {missing}",
+            )
+        try:
+            xml = build_categorized_sld_xml(
+                layer_name=data['layer_name'],
+                style_title=data.get('style_title') or data['layer_name'],
+                style_abstract=data.get('style_abstract') or '',
+                attribute=data['attribute'],
+                categorias=data['categorias'],
+                colors=data['colors'],
+                stroke=data.get('stroke') or {},
+                null_style=data.get('null_style') or {},
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Modelo SLD inválido: {exc}",
+            ) from exc
     else:
         required = ['layer_name', 'attribute', 'cortes', 'labels', 'colors']
         missing = [k for k in required if not data.get(k)]
@@ -407,6 +429,15 @@ def _apply_sld(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Modelo SLD inválido: {exc}",
             ) from exc
+
+    return alias, style_name, xml
+
+
+def _apply_sld(
+    _db: Session, dataengine_db: Session, borrador: Borrador, _approver_email: str,
+) -> dict:
+    data = borrador.data or {}
+    alias, style_name, xml = sld_de_borrador(_db, dataengine_db, borrador)
 
     ws = dataengine_db.query(Workspace).filter(Workspace.alias == alias).first()
     if not ws:

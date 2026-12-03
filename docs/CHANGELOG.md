@@ -9,6 +9,32 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.172.2] - 2026-12-03
+
+### Agregado
+
+- Estilos en lote categóricos: si la celda «Cortes» trae solo texto (`['Muy bajo','Bajo','Medio','Alto','Muy alto']`,
+  con o sin corchetes y comillas), cada valor es una categoría, en ese orden, con un color de la paleta o de
+  «colores». El SLD compara el campo con `PropertyIsEqualTo` y conserva la regla de «Sin dato». Números mezclados
+  con texto siguen siendo un error de corte.
+
+### Corregido
+
+- Revisar un borrador de simbología de una capa ya no manda a la configuración de la capa: se abre en
+  la cola como los del lote, con el mapa de hoy, el mapa del borrador y su leyenda.
+- La vista previa de un borrador XML ahora trae leyenda. Sale de `GET
+  /geoserver/estilos-lote/borradores/{id}/vista-previa?parte=mapa|leyenda`, que pinta el SLD del
+  borrador con el mismo armado que usa la aprobación (`sld_de_borrador`).
+
+## [2.172.1] - 2026-11-30
+
+### Corregido
+
+- **Dar de alta una capa ya le crea su ficha de metadatos.** El CMS respondía «Metadata '<capa>' no
+  encontrada» en cada capa nueva, porque la ficha solo nacía con la carga masiva. Ahora se crea al dar
+  de alta, editar la capa o restaurarla, y no pisa una ficha que ya exista. Las opciones que comparten
+  capa (cultivos, establecimientos de salud) comparten una sola ficha, con el nombre del grupo.
+
 ## [2.172.0] - 2026-11-27
 
 ### Agregado

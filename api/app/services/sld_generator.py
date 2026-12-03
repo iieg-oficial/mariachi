@@ -228,6 +228,10 @@ def build_sld_xml(
     if null_rule_xml:
         rules.append(null_rule_xml)
 
+    return _documento(layer_name, style_title, style_abstract, rules)
+
+
+def _documento(layer_name: str, style_title: str, style_abstract: str, rules: list[str]) -> str:
     abstract_block = (
         f"<sld:Abstract>{_escape_text(style_abstract)}</sld:Abstract>"
         if style_abstract
@@ -258,6 +262,47 @@ def build_sld_xml(
   </sld:NamedLayer>
 </sld:StyledLayerDescriptor>
 """.rstrip()
+
+
+def _category_rule(*, attribute: str, value: str, color: str, stroke: dict[str, Any], idx: int) -> str:
+    return f"""
+    <sld:Rule>
+      <sld:Name>c{idx + 1}</sld:Name>
+      <sld:Title>{_escape_text(value)}</sld:Title>
+      <ogc:Filter>
+          <ogc:PropertyIsEqualTo>
+            <ogc:PropertyName>{_escape_text(attribute)}</ogc:PropertyName>
+            <ogc:Literal>{_escape_text(value)}</ogc:Literal>
+          </ogc:PropertyIsEqualTo>
+      </ogc:Filter>
+{_polygon_symbolizer(color, stroke)}
+    </sld:Rule>
+    """.rstrip()
+
+
+def build_categorized_sld_xml(
+    *,
+    layer_name: str,
+    style_title: str,
+    style_abstract: str,
+    attribute: str,
+    categorias: list[str],
+    colors: list[str],
+    stroke: dict[str, Any],
+    null_style: dict[str, Any],
+) -> str:
+    if not isinstance(categorias, list) or len(categorias) < 2:
+        raise ValueError("categorias debe ser una lista con al menos 2 valores.")
+    if len(colors) != len(categorias):
+        raise ValueError("colors debe tener la misma longitud que categorias.")
+    rules = [
+        _category_rule(attribute=attribute, value=str(valor), color=color, stroke=stroke, idx=idx)
+        for idx, (valor, color) in enumerate(zip(categorias, colors))
+    ]
+    null_rule_xml = _null_rule(attribute, null_style)
+    if null_rule_xml:
+        rules.append(null_rule_xml)
+    return _documento(layer_name, style_title, style_abstract, rules)
 
 
 def _num(x: Number) -> str:

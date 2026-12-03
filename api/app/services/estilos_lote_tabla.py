@@ -18,6 +18,7 @@ NO_PERMITIDOS = re.compile(r'[^0-9a-záéíóúñ.\-+∞ ]')
 NUMERO = re.compile(r'[-+]?(\d+(\.\d*)?|\.\d+)')
 COLOR = re.compile(r'#?[0-9a-fA-F]{6}')
 NOMBRE_ESTILO = re.compile(r'[A-Za-z0-9_\-]+')
+MEZCLA = 'Los cortes mezclan números y texto'
 SEVERIDAD = re.compile(r'(SENSIBLE|COMPARATIVA|CRITICA)')
 SEVERIDADES = {'SENSIBLE': 'Sensible', 'COMPARATIVA': 'Comparativa', 'CRITICA': 'Crítico'}
 
@@ -53,6 +54,7 @@ class FilaLote:
     orientacion: str
     cortes_texto: str = ''
     cortes: list[Cut] = field(default_factory=list)
+    categorias: list[str] = field(default_factory=list)
     colores: list[str] = field(default_factory=list)
     labels: list[str] = field(default_factory=list)
     errores: list[str] = field(default_factory=list)
@@ -68,6 +70,8 @@ class FilaLote:
 
     @property
     def numero_clases(self) -> int:
+        if self.categorias:
+            return len(self.categorias)
         return max(len(self.cortes) - 1, 0)
 
     @property
@@ -79,8 +83,9 @@ class FilaLote:
         return f'{self.alias}:{self.style_name}'
 
     def borrador_data(self) -> dict:
+        forma = {'shape': 'categorized', 'categorias': self.categorias} if self.categorias else {'shape': 'choropleth'}
         return {
-            'shape': 'choropleth',
+            **forma,
             'layer_name': self.layer_name,
             'style_title': self.nombre,
             'style_abstract': f'Unidades: {self.unidades}' if self.unidades else '',
@@ -133,6 +138,7 @@ class FilaLote:
             'orientacion': self.orientacion,
             'cortes_texto': self.cortes_texto,
             'cortes': self.cortes,
+            'categorias': self.categorias,
             'colores': self.colores,
             'labels': self.labels,
             'errores': self.errores,
@@ -181,6 +187,19 @@ def leer_cortes(texto: str) -> list[Cut]:
     if [p.strip() for p in partes] == ['']:
         return []
     return [_corte(p) for p in partes]
+
+
+def leer_categorias(texto: str) -> list[str]:
+    partes = [p.strip().strip('\'"“”‘’').strip() for p in (texto or '').strip().strip('[]').split(',')]
+    if any(not p for p in partes):
+        raise ValueError('Hay una categoría vacía')
+    if any(NUMERO.fullmatch(p.replace(' ', '')) for p in partes):
+        raise ValueError(MEZCLA)
+    if len({p.lower() for p in partes}) != len(partes):
+        raise ValueError('Hay categorías repetidas')
+    if len(partes) < 2:
+        raise ValueError('Se necesitan al menos dos categorías')
+    return partes
 
 
 def leer_colores(texto: str) -> list[str]:
@@ -270,7 +289,14 @@ def interpretar_fila(numero: int, fila: dict[str, str], paletas: dict[str, dict]
     try:
         resultado.cortes = leer_cortes(fila.get('cortes_rangos', ''))
     except ValueError as exc:
-        resultado.errores.append(f'No entiendo el corte «{exc}»')
+        try:
+            resultado.categorias = leer_categorias(fila.get('cortes_rangos', ''))
+        except ValueError as exc_categorias:
+            motivo = str(exc_categorias)
+            resultado.errores.append(f'No entiendo el corte «{exc}»' if motivo == MEZCLA else motivo)
+            return resultado
+        resultado.labels = list(resultado.categorias)
+        _resolver_colores(resultado, paletas)
         return resultado
     errores_cortes = validar_cortes(resultado.cortes)
     resultado.errores.extend(errores_cortes)
@@ -281,7 +307,7 @@ def interpretar_fila(numero: int, fila: dict[str, str], paletas: dict[str, dict]
 
 
 def _resolver_colores(fila: FilaLote, paletas: dict[str, dict]) -> None:
-    clases = len(fila.cortes) - 1
+    clases = fila.numero_clases
     if fila.colores_propios:
         fila.tipo = 'personalizada'
         _colores_propios(fila, clases)
