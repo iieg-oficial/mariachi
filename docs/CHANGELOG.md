@@ -29,6 +29,8 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ### Corregido
 
+- En los colores personalizados ya se puede escribir el hex a mano: el selector de color abría fuera del modal
+  y este le quitaba el foco.
 - Un CSV de paletas que pasó por Excel ya no da colores equivocados ni pierde paletas: si el hex quedó
   convertido en número (`072E00` → `72`, `0083E7` → `830000000`) y el archivo trae `oklab_L`, `oklab_a` y
   `oklab_b`, el color sale de OKLab. Las paletas que aun así se descartan se avisan con sus nombres.

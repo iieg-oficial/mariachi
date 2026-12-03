@@ -28,6 +28,7 @@ export default function CustomRamp({ initial, classes, onPick, submitLabel = 'Us
                             value={color}
                             disabledAlpha
                             showText
+                            getPopupContainer={(trigger) => trigger.parentElement}
                             onChangeComplete={(value) => setColor(index, value.toHexString().toUpperCase())}
                             aria-label={`Color ${index + 1}`}
                         />
