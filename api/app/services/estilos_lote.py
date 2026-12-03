@@ -27,7 +27,7 @@ from app.services.estilos_lote_tabla import (
 )
 from app.services.geoserver_client import GeoServerClient, GeoServerError
 from app.services.palette_service import load_palettes
-from app.services.sld_generator import build_sld_xml
+from app.services.sld_generator import build_categorized_sld_xml, build_sld_xml
 
 TIPOS_NUMERICOS = {'integer', 'number'}
 COLUMNAS_TABLA = (
@@ -188,6 +188,17 @@ def guardar_borrador(db: Session, resource_id: str, data: dict, usuario: Usuario
 
 
 def sld_de_fila(fila: dict) -> str:
+    if fila.get('categorias'):
+        return build_categorized_sld_xml(
+            layer_name=fila['layer_name'],
+            style_title=fila.get('nombre') or fila['layer_name'],
+            style_abstract='',
+            attribute=fila['attribute'],
+            categorias=fila['categorias'],
+            colors=fila['colores'],
+            stroke=dict(DEFAULT_STROKE),
+            null_style=dict(DEFAULT_NULL_STYLE),
+        )
     return build_sld_xml(
         layer_name=fila['layer_name'],
         style_title=fila.get('nombre') or fila['layer_name'],

@@ -8,7 +8,7 @@ import OrientationHelp from './OrientationHelp';
 import PaletteModal from './PaletteModal';
 import { CutsCell, GeoserverCell, SeverityCell, StatusCell, TextCell } from './ReviewCells';
 
-const CUTS_TIP = 'Repite el primer corte (0, 0, …) para que el cero tenga su color. Escribe «y menos» al principio o «y más» al final para dejar abierta la primera o la última clase.';
+const CUTS_TIP = 'Repite el primer corte (0, 0, …) para que el cero tenga su color. Escribe «y menos» al principio o «y más» al final para dejar abierta la primera o la última clase. Con texto (Muy bajo, Bajo, …) cada valor es una categoría, en ese orden.';
 const STATUS_TIP = 'Nuevo: el estilo no existe y se crea. Reemplaza: ya existe y se sobrescribe al publicar. En rojo: algo que corregir antes de seguir.';
 
 const PAGE_BOTTOM = 56;
@@ -84,7 +84,7 @@ export default function ReviewStep({ rows, checkingRows, onChangeRow, onRemoveRo
             ),
         },
         {
-            title: withTip('Cortes', CUTS_TIP),
+            title: withTip('Cortes o categorías', CUTS_TIP),
             key: 'cortes',
             width: 280,
             render: (_, row) => <CutsCell row={row} onChange={(text) => change(row, { cortes_texto: text })} />,

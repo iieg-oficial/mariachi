@@ -11,6 +11,13 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ## [2.172.2] - 2026-12-03
 
+### Agregado
+
+- Estilos en lote categóricos: si la celda «Cortes» trae solo texto (`['Muy bajo','Bajo','Medio','Alto','Muy alto']`,
+  con o sin corchetes y comillas), cada valor es una categoría, en ese orden, con un color de la paleta o de
+  «colores». El SLD compara el campo con `PropertyIsEqualTo` y conserva la regla de «Sin dato». Números mezclados
+  con texto siguen siendo un error de corte.
+
 ### Corregido
 
 - Revisar un borrador de simbología de una capa ya no manda a la configuración de la capa: se abre en
