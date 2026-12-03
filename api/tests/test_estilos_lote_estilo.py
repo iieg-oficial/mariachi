@@ -86,3 +86,23 @@ def test_aprobar_xml_sube_el_texto_tal_cual():
         borrador_service.apply_borrador(None, dataengine, borrador, 'admin@example.com')
     cliente.return_value.put_sld.assert_called_once_with('seguridad_y_proteccion', 'homicidio', XML)
     cliente.return_value.set_layer_default_style.assert_not_called()
+
+
+@pytest.mark.parametrize('parte, metodo', [('mapa', 'render_map'), ('leyenda', 'render_legend')])
+def test_vista_previa_del_borrador_pinta_su_sld(db_session, admin_user, parte, metodo):
+    borrador = estilos_lote_estilo.guardar_xml(db_session, 'seguridad', 'homicidio', 'homicidio', XML, admin_user)
+    dataengine = MagicMock()
+    dataengine.query.return_value.filter.return_value.first.return_value = MagicMock(
+        geoserver_workspace='seguridad_y_proteccion',
+    )
+    cliente = MagicMock()
+    getattr(cliente, metodo).return_value = b'png'
+    imagen = estilos_lote.vista_previa_borrador(db_session, dataengine, borrador.id, parte, 360, cliente)
+    assert imagen == b'png'
+    args = getattr(cliente, metodo).call_args.args
+    assert args[:3] == ('seguridad_y_proteccion', 'homicidio', XML)
+
+
+def test_vista_previa_de_borrador_inexistente(db_session):
+    with pytest.raises(LookupError):
+        estilos_lote.vista_previa_borrador(db_session, MagicMock(), 999999, 'mapa', 360, MagicMock())

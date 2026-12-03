@@ -1,3 +1,5 @@
+from typing import Literal
+
 import httpx
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 from fastapi.responses import Response
@@ -189,6 +191,29 @@ async def crear_borradores(
         )
     except TablaInvalidaError as exc:
         raise _tabla_invalida(exc) from exc
+
+
+@router.get('/borradores/{borrador_id}/vista-previa')
+async def vista_previa_borrador(
+    borrador_id: int,
+    parte: Literal['mapa', 'leyenda'] = 'mapa',
+    width: int = Query(default=360, ge=120, le=800),
+    db: Session = Depends(get_db),
+    dataengine_db: Session = Depends(get_dataengine_db),
+    _editor: Usuario = Depends(_require_edicion_sld),
+    _rl: Usuario = Depends(_preview_rate_limit),
+):
+    try:
+        imagen = await run_in_threadpool(
+            estilos_lote.vista_previa_borrador, db, dataengine_db, borrador_id, parte, width,
+        )
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except httpx.TimeoutException as exc:
+        raise HTTPException(status_code=status.HTTP_504_GATEWAY_TIMEOUT, detail='GeoServer tardó demasiado') from exc
+    except (GeoServerError, httpx.HTTPError, KeyError, ValueError) as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+    return Response(content=imagen, media_type='image/png', headers={'Cache-Control': 'no-store'})
 
 
 @router.post('/vista-previa')

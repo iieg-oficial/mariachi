@@ -15,6 +15,7 @@ from app.core.time import utcnow
 from app.models.borrador import Borrador
 from app.models.layer import Workspace
 from app.models.user import Usuario
+from app.services.borrador_service import sld_de_borrador
 from app.services.estilos_lote_tabla import (
     DEFAULT_NULL_STYLE,
     DEFAULT_STROKE,
@@ -26,7 +27,7 @@ from app.services.estilos_lote_tabla import (
 )
 from app.services.geoserver_client import GeoServerClient, GeoServerError
 from app.services.palette_service import load_palettes
-from app.services.sld_generator import build_sld_xml
+from app.services.sld_generator import build_categorized_sld_xml, build_sld_xml
 
 TIPOS_NUMERICOS = {'integer', 'number'}
 COLUMNAS_TABLA = (
@@ -187,6 +188,17 @@ def guardar_borrador(db: Session, resource_id: str, data: dict, usuario: Usuario
 
 
 def sld_de_fila(fila: dict) -> str:
+    if fila.get('categorias'):
+        return build_categorized_sld_xml(
+            layer_name=fila['layer_name'],
+            style_title=fila.get('nombre') or fila['layer_name'],
+            style_abstract='',
+            attribute=fila['attribute'],
+            categorias=fila['categorias'],
+            colors=fila['colores'],
+            stroke=dict(DEFAULT_STROKE),
+            null_style=dict(DEFAULT_NULL_STYLE),
+        )
     return build_sld_xml(
         layer_name=fila['layer_name'],
         style_title=fila.get('nombre') or fila['layer_name'],
@@ -205,6 +217,26 @@ def vista_previa(
 ) -> bytes:
     cliente = client or GeoServerClient()
     return cliente.render_map(workspace, layer, sld or (sld_de_fila(fila) if fila else None), width)
+
+
+def vista_previa_borrador(
+    db: Session, dataengine_db: Session, borrador_id: int, parte: str, width: int,
+    client: GeoServerClient | None = None,
+) -> bytes:
+    borrador = db.query(Borrador).filter(Borrador.id == borrador_id, Borrador.resource_type == 'sld').first()
+    if borrador is None:
+        raise LookupError(f'No existe el borrador de simbología {borrador_id}')
+    capa = (borrador.data or {}).get('layer_name')
+    if not capa:
+        raise ValueError('El borrador no dice a qué capa aplica')
+    alias, _estilo, xml = sld_de_borrador(db, dataengine_db, borrador)
+    ws = dataengine_db.query(Workspace).filter(Workspace.alias == alias).first()
+    if ws is None:
+        raise LookupError(f"Workspace alias '{alias}' no existe")
+    cliente = client or GeoServerClient()
+    if parte == 'leyenda':
+        return cliente.render_legend(ws.geoserver_workspace, capa, xml)
+    return cliente.render_map(ws.geoserver_workspace, capa, xml, width)
 
 
 def _del_lote(borradores: list[Borrador]) -> list[Borrador]:

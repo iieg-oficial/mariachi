@@ -49,6 +49,14 @@ export const fetchPreview = async ({ alias, layerName, row, width = 360 }) => {
     return URL.createObjectURL(res.data);
 };
 
+export const fetchDraftImage = async (id, part, width = 360) => {
+    const res = await api.get(
+        `${BASE}/borradores/${id}/vista-previa`,
+        { params: { parte: part, width }, responseType: 'blob', timeout: LONG_TIMEOUT },
+    );
+    return URL.createObjectURL(res.data);
+};
+
 export const fetchUnpublished = async () => (await api.get(`${BASE}/sin-publicar`)).data;
 
 export const fetchHistory = async () => (await api.get(`${BASE}/historial`)).data;
