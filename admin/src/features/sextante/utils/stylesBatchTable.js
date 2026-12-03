@@ -52,16 +52,30 @@ export const parseCuts = (text) => {
     return parts.map(parseCut);
 };
 
+const QUOTES = /^['"“”‘’\s]+|['"“”‘’\s]+$/g;
+
+export const parseCategories = (text) => {
+    const parts = String(text ?? '').trim().replace(/^\[|\]$/g, '').split(',').map((part) => part.replace(QUOTES, ''));
+    if (parts.length < 2 || parts.some((part) => !part)) return [];
+    const cuts = parts.map(parseCut);
+    return cuts.every((cut) => Number.isNaN(cut)) ? parts : [];
+};
+
 export const formatCuts = (cuts) => `[${cuts.map((c) => (c === null ? 'null' : c)).join(', ')}]`;
 
-export const cutsForDisplay = (text) => parseCuts(text).map((c, index) => {
+const rangeCutsForDisplay = (text) => parseCuts(text).map((c, index) => {
     if (c !== null) return Number.isNaN(c) ? '?' : c;
     return index === 0 ? 'y menos' : 'y más';
 });
 
+export const cutsForDisplay = (text) => {
+    const categories = parseCategories(text);
+    return categories.length ? categories : rangeCutsForDisplay(text);
+};
+
 export const cutsForEditing = (text) => cutsForDisplay(text).join(', ');
 
-export const classCount = (text) => Math.max(parseCuts(text).length - 1, 0);
+export const classCount = (text) => parseCategories(text).length || Math.max(parseCuts(text).length - 1, 0);
 
 export const hasZeroClass = (text) => {
     const cuts = parseCuts(text);
@@ -119,6 +133,7 @@ export const draftToRow = (draft) => ({
     attribute: draft.data?.attribute,
     unidades: (draft.data?.style_abstract || '').replace(/^Unidades: /, ''),
     cortes: draft.data?.cortes || [],
+    categorias: draft.data?.categorias || [],
     labels: draft.data?.labels || [],
     colores: draft.data?.colors || [],
     xml: draft.data?.shape === 'xml' ? draft.data.xml : undefined,

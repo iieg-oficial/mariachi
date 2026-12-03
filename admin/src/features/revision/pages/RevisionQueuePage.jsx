@@ -114,7 +114,6 @@ export default function RevisionQueue() {
     const isHomeSection = (record) => record?.resource_type === 'home_section';
     const isSld = (record) => record?.resource_type === 'sld';
     const isLayerDraft = (record) => Boolean(TIPOS_DE_CAPA[record?.resource_type]);
-    const isBatchSld = (record) => isSld(record) && !record.data?.layer_id;
     const layerDraftName = (record) => `${TIPOS_DE_CAPA[record.resource_type]}: ${record.data?.label || record.resource_id}`;
 
     const tipoTag = (record) => {
@@ -134,20 +133,6 @@ export default function RevisionQueue() {
         if (isMenu(record)) return `/menu?review=true&borrador=${record.id}`;
         if (isEvento(record)) return `/mapalab/eventos/${record.resource_id}/edit?review=true&borrador=${record.id}`;
         if (isHomeSection(record)) return `/mapalab/home?review=true&borrador=${record.id}`;
-        if (isSld(record)) {
-            const layerId = record.data?.layer_id;
-            const styleName = record.data?.style_name || record.resource_id?.split(':').slice(1).join(':') || '';
-            if (layerId) {
-                const params = new URLSearchParams({
-                    tab: 'simbologia',
-                    review: 'true',
-                    borrador: String(record.id),
-                });
-                if (styleName) params.set('style', styleName);
-                return `/mapalab/layers/${layerId}/edit?${params.toString()}`;
-            }
-            return `/mapalab/layers?review=true&borrador=${record.id}`;
-        }
         return `/pages/edit/${record.resource_id}?review=true&borrador=${record.id}`;
     };
 
@@ -157,7 +142,7 @@ export default function RevisionQueue() {
     const alternar = (id) => setAbiertos((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
     const handleRevisar = (record) => {
-        if (isLayerDraft(record) || isBatchSld(record)) alternar(record.id);
+        if (isLayerDraft(record) || isSld(record)) alternar(record.id);
         else navigate(editPath(record));
     };
 
@@ -241,7 +226,7 @@ export default function RevisionQueue() {
             <SldReviewCards
                 items={borradores.filter(isSld)}
                 openIds={abiertos}
-                renderPanel={(item) => (isBatchSld(item) ? panel(item) : null)}
+                renderPanel={panel}
                 onReview={handleRevisar}
                 onApprove={handleAprobarCapa}
                 onReject={handleRechazar}
