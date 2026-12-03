@@ -21,11 +21,12 @@ export function PaletteGrid({ children }) {
     );
 }
 
-export function PaletteTile({ label, selected = false, onClick, children }) {
+export function PaletteTile({ label, selected = false, onClick, meta, children }) {
     return (
         <button type="button" aria-pressed={selected} style={tileStyle(selected)} onClick={onClick}>
             {children}
             <Text style={{ fontSize: 12, wordBreak: 'break-word' }}>{label}</Text>
+            {meta}
         </button>
     );
 }

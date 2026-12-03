@@ -49,8 +49,8 @@ class LoteConErroresError(TablaInvalidaError):
         self.filas = filas
 
 
-def revisar(texto: str, dataengine_db: Session, client: GeoServerClient | None = None) -> list[FilaLote]:
-    paletas = paletas_por_nombre(load_palettes())
+def revisar(texto: str, db: Session, dataengine_db: Session, client: GeoServerClient | None = None) -> list[FilaLote]:
+    paletas = paletas_por_nombre(load_palettes(db))
     filas = [interpretar_fila(i + 2, fila, paletas) for i, fila in enumerate(leer_tabla(texto))]
     aliases = {w.geoserver_workspace: w.alias for w in dataengine_db.query(Workspace).all()}
     consultar = _consultar_sin_cache if client else _consultar_con_cache
@@ -147,7 +147,7 @@ def crear_borradores(
     dueno_id: int | None = None,
 ) -> list[Borrador]:
     reemplazar = reemplazar or []
-    filas = revisar(texto, dataengine_db, client)
+    filas = revisar(texto, db, dataengine_db, client)
     if any(f.errores for f in filas):
         raise LoteConErroresError(filas)
     borradores = [_guardar(db, fila, usuario) for fila in filas]

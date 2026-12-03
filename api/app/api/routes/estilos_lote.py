@@ -111,13 +111,14 @@ async def historial(
 @router.post('/revisar')
 async def revisar_tabla(
     tabla: TablaIn,
+    db: Session = Depends(get_db),
     dataengine_db: Session = Depends(get_dataengine_db),
     _user: Usuario = Depends(verify_csrf),
     _editor: Usuario = Depends(_require_edicion_sld),
     _rl: Usuario = Depends(_lote_rate_limit),
 ):
     try:
-        filas = await run_in_threadpool(estilos_lote.revisar, tabla.texto, dataengine_db)
+        filas = await run_in_threadpool(estilos_lote.revisar, tabla.texto, db, dataengine_db)
     except TablaInvalidaError as exc:
         raise _tabla_invalida(exc) from exc
     return {'filas': [f.to_dict() for f in filas]}
@@ -134,7 +135,7 @@ async def editar_borradores(
 ):
     try:
         texto = estilos_lote.tabla_de_borradores(pedido.ids, db, dataengine_db, _dueno(editor))
-        filas = await run_in_threadpool(estilos_lote.revisar, texto, dataengine_db)
+        filas = await run_in_threadpool(estilos_lote.revisar, texto, db, dataengine_db)
     except TablaInvalidaError as exc:
         raise _tabla_invalida(exc) from exc
     return {'filas': [f.to_dict() for f in filas]}
@@ -143,6 +144,7 @@ async def editar_borradores(
 @router.post('/desde-estilo')
 async def desde_estilo(
     pedido: EstiloIn,
+    db: Session = Depends(get_db),
     dataengine_db: Session = Depends(get_dataengine_db),
     _user: Usuario = Depends(verify_csrf),
     _editor: Usuario = Depends(_require_edicion_sld),
@@ -151,7 +153,7 @@ async def desde_estilo(
     workspace = _workspace(dataengine_db, pedido.alias)
     try:
         texto = await run_in_threadpool(estilos_lote_estilo.tabla_de_estilo, workspace, pedido.estilo)
-        filas = await run_in_threadpool(estilos_lote.revisar, texto, dataengine_db)
+        filas = await run_in_threadpool(estilos_lote.revisar, texto, db, dataengine_db)
     except TablaInvalidaError as exc:
         raise _tabla_invalida(exc) from exc
     except GeoServerError as exc:

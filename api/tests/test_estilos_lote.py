@@ -36,7 +36,7 @@ def _paletas():
 
 def test_revisar_resuelve_alias_y_reemplazo():
     filas = estilos_lote.revisar(
-        f'{CABECERA}\n{FILA_OK}', _dataengine(('seguridad', 'seguridad_y_proteccion')), _cliente(),
+        f'{CABECERA}\n{FILA_OK}', None, _dataengine(('seguridad', 'seguridad_y_proteccion')), _cliente(),
     )
     assert len(filas) == 1
     fila = filas[0]
@@ -53,20 +53,20 @@ def test_revisar_resuelve_alias_y_reemplazo():
     (_dataengine(('s', 'seguridad_y_proteccion')), _cliente(campos=[{'name': 'tasa', 'type': 'string'}]), 'no es numérico'),
 ])
 def test_revisar_marca_errores_de_geoserver(dataengine, cliente, error):
-    fila = estilos_lote.revisar(f'{CABECERA}\n{FILA_OK}', dataengine, cliente)[0]
+    fila = estilos_lote.revisar(f'{CABECERA}\n{FILA_OK}', None, dataengine, cliente)[0]
     assert any(error in e for e in fila.errores), fila.errores
 
 
 def test_revisar_capa_inexistente():
     cliente = _cliente()
     cliente.list_fields.side_effect = GeoServerError('404')
-    fila = estilos_lote.revisar(f'{CABECERA}\n{FILA_OK}', _dataengine(('s', 'seguridad_y_proteccion')), cliente)[0]
+    fila = estilos_lote.revisar(f'{CABECERA}\n{FILA_OK}', None, _dataengine(('s', 'seguridad_y_proteccion')), cliente)[0]
     assert fila.errores == ['La capa no existe en GeoServer']
 
 
 def test_revisar_capa_compartida_nombra_el_estilo_por_campo():
     filas = estilos_lote.revisar(
-        f'{CABECERA}\n{FILA_OK}\n{FILA_OK}', _dataengine(('s', 'seguridad_y_proteccion')), _cliente(),
+        f'{CABECERA}\n{FILA_OK}\n{FILA_OK}', None, _dataengine(('s', 'seguridad_y_proteccion')), _cliente(),
     )
     assert [f.errores for f in filas] == [[], []]
     assert [f.style_name for f in filas] == ['homicidio', 'homicidio_tasa']
@@ -76,7 +76,7 @@ def test_revisar_capa_compartida_nombra_el_estilo_por_campo():
 
 def test_revisar_estilo_repetido():
     con_estilo = f'{CABECERA},nombre_estilo\n{FILA_OK},mio\n{FILA_OK},mio'
-    filas = estilos_lote.revisar(con_estilo, _dataengine(('s', 'seguridad_y_proteccion')), _cliente())
+    filas = estilos_lote.revisar(con_estilo, None, _dataengine(('s', 'seguridad_y_proteccion')), _cliente())
     assert filas[0].errores == []
     assert filas[1].errores == ['El estilo «mio» ya viene en la fila 2']
 

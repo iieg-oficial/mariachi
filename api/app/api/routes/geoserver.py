@@ -13,9 +13,11 @@ from starlette.concurrency import run_in_threadpool
 
 from app.api.deps import require_any_permission, require_permission, verify_csrf
 from app.api.rate_limit import _client_ip, rate_limit
+from app.api.routes.estilos_lote import _require_edicion_sld
 from app.core.database import get_dataengine_db, get_db
 from app.core.settings import get_settings
 from app.models.layer import Workspace
+from app.models.paleta import Paleta
 from app.models.user import Usuario
 from app.schemas.geoserver_file import (
     GeoServerBrowseResponse,
@@ -31,6 +33,7 @@ from app.schemas.geoserver_file import (
     GeoServerSearchResponse,
 )
 from app.schemas.layer import WorkspaceCreate, WorkspacePending, WorkspaceResponse
+from app.schemas.paleta import PaletaIn
 from app.services.acervo_file_service import ZIP_MAX_BYTES, stream_zip
 from app.services.actividad_service import registrar_actividad
 from app.services.estilos_resumen import resumen_estilos
@@ -40,7 +43,7 @@ from app.services.geoserver_client import (
     GeoServerClient,
     GeoServerError,
 )
-from app.services.palette_service import load_palettes
+from app.services.palette_service import load_palettes, paleta_a_dict, usos_de_paletas
 from app.services.sld_parser import parse_sld
 
 logger = logging.getLogger(__name__)
@@ -470,10 +473,92 @@ async def get_style_sld(
 
 @router.get('/palettes')
 async def list_palettes(
+    db: Session = Depends(get_db),
     current_user: Usuario = Depends(_require_lectura_capas),
     _rl: Usuario = Depends(_read_rate_limit),
 ):
-    return {'palettes': load_palettes()}
+    return {'palettes': load_palettes(db)}
+
+
+@router.get('/palettes/usos')
+async def palettes_usos(
+    db: Session = Depends(get_db),
+    current_user: Usuario = Depends(_require_lectura_capas),
+    _rl: Usuario = Depends(_read_rate_limit),
+):
+    return {'usos': usos_de_paletas(db, load_palettes(db))}
+
+
+def _paleta_o_404(db: Session, paleta_id: int) -> Paleta:
+    paleta = db.get(Paleta, paleta_id)
+    if not paleta:
+        raise HTTPException(status_code=404, detail='Paleta no encontrada')
+    return paleta
+
+
+def _validar_nombre_libre(db: Session, nombre: str, paleta_id: int | None = None) -> None:
+    existente = db.query(Paleta).filter(Paleta.nombre == nombre).first()
+    if existente and existente.id != paleta_id:
+        raise HTTPException(status_code=409, detail='Ya existe una paleta con ese nombre')
+
+
+def _aplicar_paleta(paleta: Paleta, datos: PaletaIn) -> None:
+    paleta.nombre = datos.name
+    paleta.tipo = datos.tipo
+    paleta.severidad = datos.severidad or None
+    paleta.n_classes = datos.n_classes
+    paleta.colores = datos.colors
+
+
+@router.post('/palettes', status_code=201)
+async def create_palette(
+    datos: PaletaIn,
+    db: Session = Depends(get_db),
+    _csrf: Usuario = Depends(verify_csrf),
+    _editor: Usuario = Depends(_require_edicion_sld),
+    _rl: Usuario = Depends(_write_rate_limit),
+):
+    _validar_nombre_libre(db, datos.name)
+    paleta = Paleta()
+    _aplicar_paleta(paleta, datos)
+    db.add(paleta)
+    db.commit()
+    db.refresh(paleta)
+    return paleta_a_dict(paleta)
+
+
+@router.put('/palettes/{paleta_id}')
+async def update_palette(
+    paleta_id: int,
+    datos: PaletaIn,
+    db: Session = Depends(get_db),
+    _csrf: Usuario = Depends(verify_csrf),
+    _editor: Usuario = Depends(_require_edicion_sld),
+    _rl: Usuario = Depends(_write_rate_limit),
+):
+    paleta = _paleta_o_404(db, paleta_id)
+    _validar_nombre_libre(db, datos.name, paleta.id)
+    _aplicar_paleta(paleta, datos)
+    db.commit()
+    db.refresh(paleta)
+    return paleta_a_dict(paleta)
+
+
+@router.delete('/palettes/{paleta_id}')
+async def delete_palette(
+    paleta_id: int,
+    db: Session = Depends(get_db),
+    _csrf: Usuario = Depends(verify_csrf),
+    _editor: Usuario = Depends(_require_edicion_sld),
+    _rl: Usuario = Depends(_write_rate_limit),
+):
+    paleta = _paleta_o_404(db, paleta_id)
+    datos = paleta_a_dict(paleta)
+    if usos_de_paletas(db, [datos]).get(paleta.nombre):
+        raise HTTPException(status_code=409, detail='La paleta está en uso y no se puede eliminar')
+    db.delete(paleta)
+    db.commit()
+    return datos
 
 
 @router.get('/legend/{alias}/{layer}/{style_name:path}')
