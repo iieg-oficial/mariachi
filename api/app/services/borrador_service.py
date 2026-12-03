@@ -259,9 +259,7 @@ def _apply_layer_stats(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
 
-def _apply_sld(
-    _db: Session, dataengine_db: Session, borrador: Borrador, _approver_email: str,
-) -> dict:
+def sld_de_borrador(_db: Session, dataengine_db: Session, borrador: Borrador) -> tuple[str, str, str]:
     data = borrador.data or {}
     resource_id = borrador.resource_id or ''
     if ':' not in resource_id:
@@ -407,6 +405,15 @@ def _apply_sld(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Modelo SLD inválido: {exc}",
             ) from exc
+
+    return alias, style_name, xml
+
+
+def _apply_sld(
+    _db: Session, dataengine_db: Session, borrador: Borrador, _approver_email: str,
+) -> dict:
+    data = borrador.data or {}
+    alias, style_name, xml = sld_de_borrador(_db, dataengine_db, borrador)
 
     ws = dataengine_db.query(Workspace).filter(Workspace.alias == alias).first()
     if not ws:

@@ -15,6 +15,7 @@ from app.core.time import utcnow
 from app.models.borrador import Borrador
 from app.models.layer import Workspace
 from app.models.user import Usuario
+from app.services.borrador_service import sld_de_borrador
 from app.services.estilos_lote_tabla import (
     DEFAULT_NULL_STYLE,
     DEFAULT_STROKE,
@@ -205,6 +206,26 @@ def vista_previa(
 ) -> bytes:
     cliente = client or GeoServerClient()
     return cliente.render_map(workspace, layer, sld or (sld_de_fila(fila) if fila else None), width)
+
+
+def vista_previa_borrador(
+    db: Session, dataengine_db: Session, borrador_id: int, parte: str, width: int,
+    client: GeoServerClient | None = None,
+) -> bytes:
+    borrador = db.query(Borrador).filter(Borrador.id == borrador_id, Borrador.resource_type == 'sld').first()
+    if borrador is None:
+        raise LookupError(f'No existe el borrador de simbología {borrador_id}')
+    capa = (borrador.data or {}).get('layer_name')
+    if not capa:
+        raise ValueError('El borrador no dice a qué capa aplica')
+    alias, _estilo, xml = sld_de_borrador(db, dataengine_db, borrador)
+    ws = dataengine_db.query(Workspace).filter(Workspace.alias == alias).first()
+    if ws is None:
+        raise LookupError(f"Workspace alias '{alias}' no existe")
+    cliente = client or GeoServerClient()
+    if parte == 'leyenda':
+        return cliente.render_legend(ws.geoserver_workspace, capa, xml)
+    return cliente.render_map(ws.geoserver_workspace, capa, xml, width)
 
 
 def _del_lote(borradores: list[Borrador]) -> list[Borrador]:

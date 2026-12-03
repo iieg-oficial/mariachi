@@ -288,6 +288,24 @@ class GeoServerClient:
             raise GeoServerError(f"No se pudo pintar {workspace}:{layer}: HTTP {r.status_code}")
         return r.content
 
+    def render_legend(self, workspace: str, layer: str, sld_body: str) -> bytes:
+        params = {
+            "SERVICE": "WMS",
+            "REQUEST": "GetLegendGraphic",
+            "VERSION": "1.0.0",
+            "FORMAT": "image/png",
+            "WIDTH": "20",
+            "HEIGHT": "20",
+            "LAYER": f"{workspace}:{layer}",
+            "SLD_BODY": sld_body,
+            "LEGEND_OPTIONS": "fontAntiAliasing:true;fontSize:11;dpi:120",
+        }
+        with httpx.Client(auth=self._auth, timeout=max(self._timeout, RENDER_TIMEOUT)) as c:
+            r = c.post(self._ows_url(f"{workspace}/wms"), data=params)
+        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            raise GeoServerError(f"No se pudo dibujar la leyenda de {workspace}:{layer}: HTTP {r.status_code}")
+        return r.content
+
     def find_layers_using_style(self, workspace: str, style_name: str) -> list[str]:
         layer_names = self.list_layers(workspace)
         sharing: list[str] = []

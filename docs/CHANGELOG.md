@@ -9,6 +9,16 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.172.2] - 2026-12-03
+
+### Corregido
+
+- Revisar un borrador de simbología de una capa ya no manda a la configuración de la capa: se abre en
+  la cola como los del lote, con el mapa de hoy, el mapa del borrador y su leyenda.
+- La vista previa de un borrador XML ahora trae leyenda. Sale de `GET
+  /geoserver/estilos-lote/borradores/{id}/vista-previa?parte=mapa|leyenda`, que pinta el SLD del
+  borrador con el mismo armado que usa la aprobación (`sld_de_borrador`).
+
 ## [2.172.1] - 2026-11-30
 
 ### Corregido
