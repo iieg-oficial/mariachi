@@ -22,6 +22,7 @@ import GroupServicesReference from '@features/mapalab-layers/components/layersEd
 import SldEditor from '@features/mapalab-layers/components/sldEditor/SldEditor';
 import StatusBadge from '@shared/components/StatusBadge';
 import TemaIconField from '@features/mapalab-layers/components/layersEditor/TemaIconField';
+import SearchTagsField from '@features/mapalab-layers/components/layersEditor/SearchTagsField';
 import BulkTagsDrawer from '@features/mapalab-layers/components/layersEditor/BulkTagsDrawer';
 import LayerNoticeSection from '@features/mapalab-layers/components/layersEditor/LayerNoticeSection';
 import LayerBadgeSection from '@features/mapalab-layers/components/layersEditor/LayerBadgeSection';
@@ -536,6 +537,8 @@ export default function LayerEditPage() {
         return find(treeData, layerId, []) || [];
     })();
 
+    const searchAncestors = breadcrumbPath.slice(0, -1).map((n) => n.title);
+
     const countSiblingsSharingFeatureType = (featureKey) => {
         if (!featureKey || !treeData?.length) return 0;
         let count = 0;
@@ -764,47 +767,11 @@ export default function LayerEditPage() {
                     </EditorSection>
                     <EditorSection title="Búsqueda en el visor">
                         {isFieldVisible('searchTags', watchedNodeType) && (
-                            <Form.Item
-                                label="Etiquetas de búsqueda"
-                                name="searchTags"
-                                normalize={(values) =>
-                                    Array.isArray(values)
-                                        ? Array.from(
-                                            new Set(
-                                                values
-                                                    .map((v) => String(v).toLowerCase().trim())
-                                                    .filter(Boolean),
-                                            ),
-                                        )
-                                        : values
-                                }
-                                tooltip="Palabras clave adicionales para filtrar la capa en el buscador del visor. Escribe y presiona espacio, coma o Enter para crear cada etiqueta. Se normalizan a minúsculas."
-                            >
-                                <Select
-                                    mode="tags"
-                                    tokenSeparators={[' ', ',']}
-                                    placeholder="seguridad delito feminicidio"
-                                    style={{ width: '100%' }}
-                                    open={false}
-                                    suffixIcon={null}
-                                    tagRender={({ label, closable, onClose }) => (
-                                        <Tag
-                                            color="#FF8300"
-                                            closable={closable}
-                                            onClose={onClose}
-                                            style={{
-                                                margin: '3px 4px 3px 0',
-                                                fontSize: 14,
-                                                color: '#262626',
-                                                padding: '2px 10px',
-                                                borderRadius: 6,
-                                            }}
-                                        >
-                                            {label}
-                                        </Tag>
-                                    )}
-                                />
-                            </Form.Item>
+                            <SearchTagsField
+                                form={form}
+                                label={watchedLabel}
+                                ancestors={searchAncestors}
+                            />
                         )}
                         {isFieldVisible('municipioFilter', watchedNodeType) && (
                             <>

@@ -21,6 +21,9 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ### Cambiado
 
+- En la edición de capas de mapalab, «Etiquetas de búsqueda» pasa a «Sinónimos de búsqueda»: arriba se ven los
+  términos que el visor ya encuentra solo (nombre, tema, subtema, plurales y acentos), las etiquetas repetidas
+  se marcan y «Quitar repetidas» las limpia. La coma separa sinónimos; el espacio ya no.
 - En el modal de colores del lote, el catálogo tiene buscador e insignia de uso, y la zona para soltar el CSV o
   Excel es un recuadro punteado que también abre el selector de archivos.
 
