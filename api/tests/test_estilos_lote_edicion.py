@@ -39,7 +39,7 @@ def _paletas():
 
 
 def test_solo_es_predeterminado_el_estilo_con_nombre_de_la_capa():
-    filas = estilos_lote.revisar(_tabla('homicidio_mujeres', '', ''), _dataengine(), _cliente())
+    filas = estilos_lote.revisar(_tabla('homicidio_mujeres', '', ''), None, _dataengine(), _cliente())
     assert [f.style_name for f in filas] == ['homicidio_mujeres', 'homicidio', 'homicidio_tasa']
     assert [f.predeterminado for f in filas] == [False, True, False]
 
@@ -51,7 +51,7 @@ def test_editar_conserva_el_nombre_calculado(db_session, admin_user):
     assert [f['nombre_estilo'] for f in filas] == ['homicidio', 'homicidio_tasa']
     assert filas[0]['paleta'] == 'S_PRUEBA'
     revisadas = estilos_lote.revisar(estilos_lote.tabla_de_borradores(ids[1:], db_session, _dataengine()),
-                                     _dataengine(), _cliente())
+                                     db_session, _dataengine(), _cliente())
     assert revisadas[0].style_name == 'homicidio_tasa'
     assert revisadas[0].predeterminado is False
 

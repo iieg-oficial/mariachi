@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Empty, Space, Spin, Switch, Typography } from 'antd';
+import { Empty, Space, Spin, Switch, Tooltip, Typography } from 'antd';
 import { batchErrorMessage, readTableFile } from '@features/sextante/api/stylesBatchService';
-import { parsePaletteTable } from '@features/sextante/utils/paletteFile';
+import { readPaletteTable } from '@features/sextante/utils/paletteFile';
 import ColorRamp from './ColorRamp';
 import { PaletteGrid, PaletteTile } from './PaletteTile';
 
@@ -10,7 +10,7 @@ const { Text } = Typography;
 export const PALETTE_FILE = /\.(xlsx|xlsm|csv|tsv|txt)$/i;
 
 export default function PaletteFile({ file, classes, onChoose }) {
-    const [result, setResult] = useState({ file: null, palettes: [], error: '' });
+    const [result, setResult] = useState({ file: null, palettes: [], descartadas: [], error: '' });
     const [onlyMatching, setOnlyMatching] = useState(true);
     const loading = result.file !== file;
 
@@ -19,12 +19,12 @@ export default function PaletteFile({ file, classes, onChoose }) {
         readTableFile(file)
             .then((text) => {
                 if (!active) return;
-                const palettes = parsePaletteTable(text);
+                const { palettes, descartadas } = readPaletteTable(text);
                 setOnlyMatching(palettes.some((p) => p.colors.length === classes));
-                setResult({ file, palettes, error: palettes.length ? '' : 'No encontré columnas palette_name y hex' });
+                setResult({ file, palettes, descartadas, error: palettes.length ? '' : 'No encontré columnas palette_name y hex' });
             })
             .catch((err) => {
-                if (active) setResult({ file, palettes: [], error: batchErrorMessage(err, 'No se pudo leer el archivo') });
+                if (active) setResult({ file, palettes: [], descartadas: [], error: batchErrorMessage(err, 'No se pudo leer el archivo') });
             });
         return () => { active = false; };
     }, [file, classes]);
@@ -44,6 +44,13 @@ export default function PaletteFile({ file, classes, onChoose }) {
                     </Space>
                 )}
             </Space>
+            {result.descartadas.length > 0 && (
+                <Tooltip title={result.descartadas.join(', ')}>
+                    <Text type="warning">
+                        {result.descartadas.length} {result.descartadas.length === 1 ? 'paleta descartada' : 'paletas descartadas'} por colores inválidos
+                    </Text>
+                </Tooltip>
+            )}
             {result.error && <Text type="danger">{result.error}</Text>}
             {result.palettes.length > 0 && !shown.length && <Empty description={`Ninguna de ${classes} colores`} />}
             <PaletteGrid>

@@ -22,6 +22,7 @@ from app.models.mapalab_mcp_event import MapalabMcpEvent
 from app.models.mel import Marca, MarcaCampo, MarcaFuente, MarcaToken
 from app.models.menu_item import MenuItem
 from app.models.page import Page
+from app.models.paleta import Paleta
 from app.models.project import Project, UserProject
 from app.models.publicacion_capa import PublicacionCapa
 from app.models.reporte import Reporte
@@ -60,6 +61,7 @@ __all__ = [
     "MapalabInfoboxPropuesta",
     "Usuario",
     "Page",
+    "Paleta",
     "PublicacionCapa",
     "MenuItem",
     "AcervoFile",

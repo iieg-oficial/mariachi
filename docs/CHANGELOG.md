@@ -9,6 +9,32 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.0] - 2026-12-04
+
+### Agregado
+
+- Catálogo de paletas en **Estilos (SLD)**: botón **Paletas** junto a **Cargar en lote** para buscar, crear,
+  editar y borrar paletas sin entrar a una capa. Cada paleta dice en cuántas capas se usa y en cuáles, y se
+  filtra por en uso o sin uso; una paleta en uso no se puede borrar.
+- Las paletas viven en la tabla `paletas` (migración `pal3t4s0001`, sembrada desde `paletas_simbologia.csv`).
+  El uso sale del último borrador SLD de cada estilo, por nombre o por colores.
+
+### Cambiado
+
+- En la edición de capas de mapalab, «Etiquetas de búsqueda» pasa a «Sinónimos de búsqueda»: arriba se ven los
+  términos que el visor ya encuentra solo (nombre, tema, subtema, plurales y acentos), las etiquetas repetidas
+  se marcan y «Quitar repetidas» las limpia. La coma separa sinónimos; el espacio ya no.
+- En el modal de colores del lote, el catálogo tiene buscador e insignia de uso, y la zona para soltar el CSV o
+  Excel es un recuadro punteado que también abre el selector de archivos.
+
+### Corregido
+
+- En los colores personalizados ya se puede escribir el hex a mano: el selector de color abría fuera del modal
+  y este le quitaba el foco.
+- Un CSV de paletas que pasó por Excel ya no da colores equivocados ni pierde paletas: si el hex quedó
+  convertido en número (`072E00` → `72`, `0083E7` → `830000000`) y el archivo trae `oklab_L`, `oklab_a` y
+  `oklab_b`, el color sale de OKLab. Las paletas que aun así se descartan se avisan con sus nombres.
+
 ## [2.172.2] - 2026-12-03
 
 ### Agregado
