@@ -32,6 +32,13 @@ export const getThemes = async (limit = 50, period) => {
     return res.data;
 };
 
+export const getSearches = async (limit = 50, period, soloVacias = true) => {
+    const res = await api.get('/mapalab-stats/searches', {
+        params: { limit, solo_vacias: soloVacias, min_len: 3, ...periodParams(period) },
+    });
+    return res.data;
+};
+
 export const getTools = async (period) => {
     const res = await api.get('/mapalab-stats/tools', { params: periodParams(period) });
     return res.data;

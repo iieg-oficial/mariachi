@@ -6,6 +6,7 @@ import {
     useDailyStats,
     useEventoStats,
     useMapalabOverview,
+    useSearchStats,
     useThemeStats,
     useToolStats,
     useTopLayers,
@@ -15,6 +16,7 @@ import StatCard from '@features/mapalab-stats/components/StatCard';
 import TopLayersTable from '@features/mapalab-stats/components/TopLayersTable';
 import EventosTable from '@features/mapalab-stats/components/EventosTable';
 import ThemesTable from '@features/mapalab-stats/components/ThemesTable';
+import SearchesTable from '@features/mapalab-stats/components/SearchesTable';
 import ButtonsBar from '@features/mapalab-stats/components/ButtonsBar';
 import ToolsBar from '@features/mapalab-stats/components/ToolsBar';
 import DailyChart from '@features/mapalab-stats/components/DailyChart';
@@ -29,6 +31,8 @@ export default function ResumenSection({ period, canRefresh = false }) {
     const { rows: buttonRows, loading: loadingButtons, reload: reloadButtons } = useButtonStats(period);
     const { rows: toolRows, loading: loadingTools, reload: reloadTools } = useToolStats(period);
     const { rows: dailyRows, loading: loadingDaily, reload: reloadDaily } = useDailyStats(period);
+    const [soloVacias, setSoloVacias] = useState(true);
+    const { rows: searchRows, loading: loadingSearches, reload: reloadSearches } = useSearchStats({ limit: 50, period, soloVacias });
     const [refreshing, setRefreshing] = useState(false);
 
     const handleRefresh = async () => {
@@ -40,6 +44,7 @@ export default function ResumenSection({ period, canRefresh = false }) {
                 reloadLayers(),
                 reloadEventos(),
                 reloadThemes(),
+                reloadSearches(),
                 reloadButtons(),
                 reloadTools(),
                 reloadDaily(),
@@ -113,6 +118,8 @@ export default function ResumenSection({ period, canRefresh = false }) {
             <EventosTable rows={eventoRows} loading={loadingEventos} />
 
             <ThemesTable rows={themeRows} loading={loadingThemes} />
+
+            <SearchesTable rows={searchRows} loading={loadingSearches} soloVacias={soloVacias} onChange={setSoloVacias} />
 
             <TopLayersTable rows={topLayers} loading={loadingLayers} />
 
