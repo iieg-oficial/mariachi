@@ -217,3 +217,11 @@ class ThemeStatRow(CamelCaseOutput):
     views: int
     unique_sessions: int
     last_seen: datetime | None = None
+
+
+class SearchStatRow(CamelCaseOutput):
+    query: str
+    searches: int
+    empty: int
+    unique_sessions: int
+    last_seen: datetime | None = None

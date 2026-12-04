@@ -48,6 +48,7 @@ from app.api.routes import (
     mapalab_mcp_internal,
     mapalab_shares,
     mapalab_stats,
+    mapalab_stats_busquedas,
     mel,
     menu,
     mosaics,
@@ -209,6 +210,9 @@ def create_app() -> FastAPI:
     app.include_router(mapalab_api_keys_internal.router, prefix=settings.admin_prefix_legacy)
     app.include_router(mapalab_mcp_internal.router, prefix=settings.admin_prefix_legacy)
     app.include_router(mapalab_stats.router, prefix=settings.admin_prefix, dependencies=mapalab_view)
+    app.include_router(
+        mapalab_stats_busquedas.router, prefix=settings.admin_prefix, dependencies=mapalab_view
+    )
     app.include_router(
         reportes.router,
         prefix=settings.admin_prefix,

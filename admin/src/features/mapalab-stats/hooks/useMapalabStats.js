@@ -8,6 +8,7 @@ import {
     getMcpOverview,
     getMcpTools,
     getOverview,
+    getSearches,
     getSessions,
     getThemes,
     getTools,
@@ -110,6 +111,31 @@ export function useThemeStats({ limit = 50, period } = {}) {
             setLoading(false);
         }
     }, [limit, key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => { reload(); }, [reload]);
+
+    return { rows, loading, error, reload };
+}
+
+
+export function useSearchStats({ limit = 50, period, soloVacias = true } = {}) {
+    const [rows, setRows] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const key = periodKey(period);
+    const reload = useCallback(async () => {
+        setLoading(true);
+        setError(null);
+        try {
+            setRows(await getSearches(limit, period, soloVacias));
+        } catch (err) {
+            setError(err?.response?.data?.detail || err?.message || 'Error al cargar búsquedas');
+            setRows([]);
+        } finally {
+            setLoading(false);
+        }
+    }, [limit, soloVacias, key]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => { reload(); }, [reload]);
 
