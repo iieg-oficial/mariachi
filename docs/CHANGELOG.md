@@ -9,6 +9,14 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.1] - 2026-12-04
+
+### Corregido
+
+- Las estadísticas de MapaLab muestran lo que la gente busca en el visor: `GET
+  /mapalab-stats/searches` agrupa los `layer_search` por búsqueda normalizada, cuenta las que no
+  dieron resultados y el resumen las lista en la tabla «Búsquedas».
+
 ## [2.173.0] - 2026-12-04
 
 ### Agregado
