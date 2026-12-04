@@ -9,7 +9,7 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
-## [No publicado]
+## [2.173.0] - 2026-12-04
 
 ### Agregado
 
