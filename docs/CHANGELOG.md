@@ -9,6 +9,14 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.2] - 2026-12-04
+
+### Corregido
+
+- CI corre en todos los PR, también en los que no cambian archivos (bajadas de `production` a
+  `staging` y `develop` con solo commits de merge): sin `paths-ignore`, `alcance` decide y
+  `backend / test` y `admin / test` reportan aunque se salten, y el PR ya no queda bloqueado.
+
 ## [2.173.1] - 2026-12-04
 
 ### Corregido
