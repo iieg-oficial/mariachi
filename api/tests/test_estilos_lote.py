@@ -57,6 +57,14 @@ def test_revisar_marca_errores_de_geoserver(dataengine, cliente, error):
     assert any(error in e for e in fila.errores), fila.errores
 
 
+def test_revisar_categorias_aceptan_campo_de_texto():
+    fila_texto = 'Grado,seguridad_y_proteccion:homicidio,tasa,,S_PRUEBA,,"[\'Bajo\',\'Medio\',\'Alto\']"'
+    cliente = _cliente(campos=[{'name': 'tasa', 'type': 'string'}])
+    fila = estilos_lote.revisar(f'{CABECERA}\n{fila_texto}', None, _dataengine(('s', 'seguridad_y_proteccion')), cliente)[0]
+    assert fila.errores == []
+    assert fila.categorias == ['Bajo', 'Medio', 'Alto']
+
+
 def test_revisar_capa_inexistente():
     cliente = _cliente()
     cliente.list_fields.side_effect = GeoServerError('404')

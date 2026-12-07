@@ -9,6 +9,13 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.3] - 2026-12-07
+
+### Corregido
+
+- Los estilos en lote con categorías (Muy bajo, Bajo, …) ya aceptan campos de texto: la revisión
+  contra GeoServer solo exige campo numérico cuando los cortes son rangos.
+
 ## [2.173.2] - 2026-12-04
 
 ### Corregido
