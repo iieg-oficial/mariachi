@@ -311,7 +311,7 @@ def _fila_reconstruida(borrador: Borrador, workspaces: dict[str, str]) -> dict[s
         'unidades': (data.get('style_abstract') or '').removeprefix('Unidades: '),
         'paleta': '',
         'orientacion_favorable': '',
-        'cortes_rangos': _cortes_texto(data.get('cortes') or []),
+        'cortes_rangos': ', '.join(data['categorias']) if data.get('categorias') else _cortes_texto(data.get('cortes') or []),
         'nombre_estilo': estilo,
         'colores': ' '.join(data.get('colors') or []),
     }
