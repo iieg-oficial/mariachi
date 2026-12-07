@@ -3,9 +3,10 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 from app.models.borrador import Borrador
-from app.services import borrador_service
+from app.services import borrador_service, estilos_lote, estilos_lote_estilo
 from app.services.estilos_lote import sld_de_fila
-from app.services.estilos_lote_tabla import interpretar_fila, paletas_por_nombre
+from app.services.estilos_lote_tabla import interpretar_fila, leer_tabla, paletas_por_nombre
+from app.services.sld_parser import parse_sld
 
 PALETAS = paletas_por_nombre([
     {'name': 'S_CINCO', 'tipo': 'secuencial', 'colors': ['#111111', '#222222', '#333333', '#444444', '#555555']},
@@ -71,3 +72,26 @@ def test_aprobar_borrador_categorico_sube_su_sld():
         borrador_service.apply_borrador(None, dataengine, borrador, 'admin@example.com')
     _ws, _estilo, xml = cliente.return_value.put_sld.call_args.args
     assert xml.count('<ogc:PropertyIsEqualTo>') == 2
+
+
+def test_reabrir_borrador_categorico_sin_tabla_conserva_categorias():
+    data = interpretar_fila(2, _fila('Bajo, Alto', colores='#000000 #FFFFFF'), PALETAS).borrador_data()
+    data.pop('tabla', None)
+    borrador = Borrador(resource_type='sld', resource_id='marginacion:indice', usuario_id=1, data=data)
+    fila = estilos_lote._fila_reconstruida(borrador, {'marginacion': 'marginacion'})
+    assert fila['cortes_rangos'] == 'Bajo, Alto'
+    reabierta = interpretar_fila(2, fila, PALETAS)
+    assert reabierta.errores == []
+    assert reabierta.categorias == ['Bajo', 'Alto']
+
+
+def test_estilo_publicado_categorico_se_reabre_con_sus_categorias():
+    fila = interpretar_fila(2, _fila("['Muy bajo','Bajo','Medio','Alto','Muy alto']"), PALETAS).to_dict()
+    cliente = MagicMock()
+    cliente.get_sld.return_value = sld_de_fila(fila)
+    assert parse_sld(cliente.get_sld.return_value).editable is False
+    tabla = leer_tabla(estilos_lote_estilo.tabla_de_estilo('marginacion', 'indice', cliente))[0]
+    assert tabla['campo'] == 'grado'
+    assert tabla['cortes_rangos'] == 'Muy bajo, Bajo, Medio, Alto, Muy alto'
+    assert tabla['colores'] == '#111111 #222222 #333333 #444444 #555555'
+    assert interpretar_fila(2, tabla, PALETAS).categorias == CATEGORIAS
