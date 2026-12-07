@@ -114,7 +114,7 @@ def _verificar_en_geoserver(
         tipo = campos.get(fila.attribute)
         if tipo is None:
             fila.errores.append(f'La capa no tiene el campo «{fila.attribute}»')
-        elif tipo not in TIPOS_NUMERICOS:
+        elif not fila.categorias and tipo not in TIPOS_NUMERICOS:
             fila.errores.append(f'El campo «{fila.attribute}» no es numérico')
     try:
         fila.reemplaza = consultar(

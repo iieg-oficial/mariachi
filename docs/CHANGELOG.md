@@ -18,6 +18,13 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 - El lector de SLD ya no falla con estilos categóricos: los valores de texto en los filtros se
   reconocen como categorías en lugar de romper la lectura.
 
+## [2.173.3] - 2026-12-07
+
+### Corregido
+
+- Los estilos en lote con categorías (Muy bajo, Bajo, …) ya aceptan campos de texto: la revisión
+  contra GeoServer solo exige campo numérico cuando los cortes son rangos.
+
 ## [2.173.2] - 2026-12-04
 
 ### Corregido
