@@ -13,6 +13,7 @@ from app.api.routes import (
     acervo_buckets,
     acervo_internal,
     actividad,
+    asistente_internal,
     auth,
     borradores,
     bulk_ingest,
@@ -207,6 +208,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(mapalab_api_keys_internal.router, prefix=settings.admin_prefix)
     app.include_router(mapalab_mcp_internal.router, prefix=settings.admin_prefix)
+    app.include_router(asistente_internal.router, prefix=settings.admin_prefix)
     app.include_router(mapalab_api_keys_internal.router, prefix=settings.admin_prefix_legacy)
     app.include_router(mapalab_mcp_internal.router, prefix=settings.admin_prefix_legacy)
     app.include_router(mapalab_stats.router, prefix=settings.admin_prefix, dependencies=mapalab_view)

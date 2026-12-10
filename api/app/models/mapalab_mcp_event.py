@@ -11,6 +11,7 @@ class MapalabMcpEvent(Base):
         Index("ix_mapalab_mcp_events_tool_ts", "tool", "timestamp"),
         Index("ix_mapalab_mcp_events_dia", "dia"),
         Index("ix_mapalab_mcp_events_method_ts", "method", "timestamp"),
+        Index("ix_mcp_events_id_consulta", "id_consulta"),
         {"schema": "huachicol"},
     )
 
@@ -28,3 +29,4 @@ class MapalabMcpEvent(Base):
     ip_hash = Column(String(64), nullable=True)
     client_name = Column(String(80), nullable=True)
     client_version = Column(String(40), nullable=True)
+    id_consulta = Column(String(16), nullable=True)
