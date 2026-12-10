@@ -20,6 +20,7 @@ class MapalabMcpEventItem(CamelCaseInput):
     ip_hash: str | None = Field(default=None, max_length=64)
     client_name: str | None = Field(default=None, max_length=80)
     client_version: str | None = Field(default=None, max_length=40)
+    id_consulta: str | None = Field(default=None, pattern=r"^[0-9a-f]{16}$")
 
     model_config = ConfigDict(populate_by_name=True)
 

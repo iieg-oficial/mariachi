@@ -58,6 +58,7 @@ async def registrar_eventos_mcp_batch(
             ip_hash=(item.ip_hash or None) and item.ip_hash[:64],
             client_name=(item.client_name or None) and item.client_name[:80],
             client_version=(item.client_version or None) and item.client_version[:40],
+            id_consulta=item.id_consulta,
         ))
         inserts += 1
     db.commit()
