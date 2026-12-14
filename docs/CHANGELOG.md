@@ -9,6 +9,15 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.5] - 2026-12-14
+
+En `production` salió como 2.173.4 (hotfix #170).
+
+### Corregido
+
+- CVEs HIGH de Trivy en el admin: `react-router` 8.3.0 → 8.5.1 y `follow-redirects` 1.16.0 → 1.16.x.
+- `vite` 8.2.0 → 8.2.6 en el admin y el widget: CVE-2026-140097 (CRITICAL), ejecución remota de código en el dev server expuesto con `--host`. Trivy no lo detecta porque el aviso solo vive en el repo de vite.
+
 ## [2.173.4] - 2026-12-07
 
 ### Corregido
