@@ -9,12 +9,23 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
-## [2.173.4] - 2026-12-14
+## [2.173.5] - 2026-12-14
+
+En `production` salió como 2.173.4 (hotfix #170).
 
 ### Corregido
 
 - CVEs HIGH de Trivy en el admin: `react-router` 8.3.0 → 8.5.1 y `follow-redirects` 1.16.0 → 1.16.x.
 - `vite` 8.2.0 → 8.2.6 en el admin y el widget: CVE-2026-140097 (CRITICAL), ejecución remota de código en el dev server expuesto con `--host`. Trivy no lo detecta porque el aviso solo vive en el repo de vite.
+
+## [2.173.4] - 2026-12-07
+
+### Corregido
+
+- Los estilos categóricos ya no pierden sus categorías al reabrirlos en **Estilos en lote**, ni desde
+  un borrador ni desde un estilo publicado; antes la celda de cortes llegaba vacía (`[]`).
+- El lector de SLD ya no falla con estilos categóricos: los valores de texto en los filtros se
+  reconocen como categorías en lugar de romper la lectura.
 
 ## [2.173.3] - 2026-12-07
 
@@ -22,6 +33,14 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 - Los estilos en lote con categorías (Muy bajo, Bajo, …) ya aceptan campos de texto: la revisión
   contra GeoServer solo exige campo numérico cuando los cortes son rangos.
+
+## [2.173.2] - 2026-12-04
+
+### Corregido
+
+- CI corre en todos los PR, también en los que no cambian archivos (bajadas de `production` a
+  `staging` y `develop` con solo commits de merge): sin `paths-ignore`, `alcance` decide y
+  `backend / test` y `admin / test` reportan aunque se salten, y el PR ya no queda bloqueado.
 
 ## [2.173.1] - 2026-12-04
 

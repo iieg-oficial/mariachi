@@ -9,14 +9,15 @@ from app.models.user import Usuario
 from app.services.estilos_lote import _cortes_texto, guardar_borrador, tabla_de_filas
 from app.services.estilos_lote_tabla import NOMBRE_ESTILO, TablaInvalidaError
 from app.services.geoserver_client import GeoServerClient
-from app.services.sld_parser import parse_sld
+from app.services.sld_parser import parse_categorized, parse_sld
 
 
 def tabla_de_estilo(workspace: str, estilo: str, client: GeoServerClient | None = None) -> str:
     cliente = client or GeoServerClient()
-    parsed = parse_sld(cliente.get_sld(workspace, estilo))
+    xml = cliente.get_sld(workspace, estilo)
+    parsed = parse_sld(xml)
     if parsed.shape != 'choropleth' or parsed.model is None:
-        raise TablaInvalidaError('Este estilo no es coroplético: edítalo como XML')
+        return _tabla_categorica(workspace, estilo, xml)
     modelo = parsed.model
     return tabla_de_filas([{
         'capa': modelo.style_title or estilo,
@@ -26,6 +27,21 @@ def tabla_de_estilo(workspace: str, estilo: str, client: GeoServerClient | None 
         'cortes_rangos': _cortes_texto(modelo.cortes),
         'nombre_estilo': estilo,
         'colores': ' '.join(modelo.colors),
+    }])
+
+
+def _tabla_categorica(workspace: str, estilo: str, xml: str) -> str:
+    modelo = parse_categorized(xml)
+    if modelo is None:
+        raise TablaInvalidaError('Este estilo no es coroplético: edítalo como XML')
+    return tabla_de_filas([{
+        'capa': modelo['style_title'] or estilo,
+        'nombre_capa_geoserver': f"{workspace}:{modelo['layer_name']}",
+        'campo': modelo['attribute'],
+        'unidades': modelo['style_abstract'].removeprefix('Unidades: '),
+        'cortes_rangos': ', '.join(modelo['categorias']),
+        'nombre_estilo': estilo,
+        'colores': ' '.join(modelo['colors']),
     }])
 
 
