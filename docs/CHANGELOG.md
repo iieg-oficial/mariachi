@@ -9,6 +9,12 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.4] - 2026-12-14
+
+### Corregido
+
+- CVEs HIGH de Trivy en el admin: `react-router` 8.3.0 → 8.5.1 y `follow-redirects` 1.16.0 → 1.16.x.
+
 ## [2.173.3] - 2026-12-07
 
 ### Corregido
