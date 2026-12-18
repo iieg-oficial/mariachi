@@ -36,3 +36,17 @@ export const discoLibre = (host) => {
     const total = host.disk_free_gb / (1 - host.disk_used_percent / 100);
     return `${Math.round(total - host.disk_free_gb)} / ${Math.round(total)} GB`;
 };
+
+const LECTURA_VIEJA_MS = 3 * 60 * 1000;
+
+export const lecturaVieja = (host, ahora = Date.now(), compacto = false) => {
+    const medido = host?.medido_en ? Date.parse(host.medido_en) : NaN;
+    if (Number.isNaN(medido) || ahora - medido <= LECTURA_VIEJA_MS) return null;
+    const minutos = Math.floor((ahora - medido) / 60000);
+    const [valor, unidad] = minutos < 60
+        ? [minutos, compacto ? 'm' : ' min']
+        : minutos < 1440
+            ? [Math.floor(minutos / 60), compacto ? 'h' : ' h']
+            : [Math.floor(minutos / 1440), compacto ? 'd' : ' d'];
+    return `hace ${valor}${unidad}`;
+};

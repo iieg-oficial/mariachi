@@ -9,6 +9,12 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [No publicado]
+
+### Agregado
+
+- Servidores muestra la antigüedad de la última lectura del host cuando el nodo dejó de reportar (más de 3 min), con el `medido_en` de huachicol.
+
 ## [2.173.5] - 2026-12-14
 
 En `production` salió como 2.173.4 (hotfix #170).

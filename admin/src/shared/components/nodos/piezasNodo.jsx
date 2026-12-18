@@ -3,7 +3,7 @@ import { gradoDe, tono } from '@shared/components/nodos/nodoUtils';
 
 const { Text } = Typography;
 
-export const TituloSeccion = ({ texto, conteo }) => (
+export const TituloSeccion = ({ texto, conteo, nota }) => (
     <Space size={8} align="center" style={{ marginBottom: 8 }}>
         <Text type="secondary" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
             {texto}
@@ -20,6 +20,7 @@ export const TituloSeccion = ({ texto, conteo }) => (
                 {conteo}
             </Text>
         )}
+        {nota && <Text type="secondary" style={{ fontSize: 11 }}>{nota}</Text>}
     </Space>
 );
 
