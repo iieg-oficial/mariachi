@@ -35,7 +35,7 @@ RUN --mount=type=cache,target=/app/node_modules/.vite \
     --mount=type=cache,target=/root/.npm \
     npm run build
 
-FROM nginx:1.30.6-alpine
+FROM nginx:1.30.9-alpine
 RUN apk upgrade --no-cache && rm -f /etc/nginx/conf.d/default.conf
 COPY ./nginx/nginx.conf /etc/nginx/nginx.conf
 COPY ./nginx/conf.d/mariachi.conf /etc/nginx/conf.d/mariachi.conf
