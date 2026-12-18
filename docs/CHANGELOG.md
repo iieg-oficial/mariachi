@@ -9,6 +9,12 @@ A partir de `1.0.0` el proyecto está en producción: se sigue versionado semán
 
 ---
 
+## [2.173.6] - 2026-12-18
+
+### Corregido
+
+- Imagen base `nginx` 1.30.6-alpine → 1.30.9-alpine: CVEs CRITICAL de nginx y HIGH de libxml2, libxslt y OpenSSL (Trivy). En `staging` el 2.173.5 ya estaba tomado.
+
 ## [2.173.4] - 2026-12-14
 
 ### Corregido
