@@ -3,6 +3,7 @@ import { Button, Empty, Grid, Space, Typography } from 'antd';
 import { MinusOutlined, PlusOutlined } from '@ant-design/icons';
 import { BRAND, SEMANTIC } from '@app/providers/brand';
 import { colorArista, curvaDe, duracionTravesia, puntoEnCurva } from '@shared/components/nodos/latencia';
+import { lecturaVieja } from '@shared/components/nodos/nodoUtils';
 import { NODO_INTERNET } from '@shared/services/nodosService';
 
 const { Text } = Typography;
@@ -164,6 +165,7 @@ export default function MapaNodos({ nodos, aristas, onSeleccionar }) {
                                     fill="rgba(0,0,0,0.45)" style={{ fontSize: 9, fontFamily: 'monospace' }}>
                                     {nodo.host?.memory_used_percent != null ? `RAM ${nodo.host.memory_used_percent}% · ` : ''}
                                     {`${nodo.containers?.running ?? 0}/${nodo.containers?.total ?? 0}`}
+                                    {lecturaVieja(nodo.host, undefined, true) && ` · ${lecturaVieja(nodo.host, undefined, true)}`}
                                 </text>
                             </>
                         )}

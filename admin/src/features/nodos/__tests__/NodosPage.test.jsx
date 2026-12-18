@@ -77,4 +77,13 @@ describe('NodosPage', () => {
         montar();
         await waitFor(() => expect(screen.getByText('El monitor no respondió')).toBeInTheDocument());
     });
+
+    it('el mapa agrega la edad de la lectura solo si el host dejo de reportar', async () => {
+        const vieja = new Date(Date.now() - 12 * 60000).toISOString();
+        const [s1, ...resto] = RESPUESTA.nodos;
+        api.get.mockResolvedValue({ data: { ...RESPUESTA, nodos: [{ ...s1, host: { ...s1.host, medido_en: vieja } }, ...resto] } });
+        montar();
+        await waitFor(() => expect(screen.getByText(/11\/11 · hace 12m/)).toBeInTheDocument());
+        expect(screen.queryAllByText(/hace \d+m/)).toHaveLength(1);
+    });
 });
