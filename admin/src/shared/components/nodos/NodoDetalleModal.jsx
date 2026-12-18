@@ -9,7 +9,7 @@ import {
     RejillaCores,
     TituloSeccion,
 } from '@shared/components/nodos/piezasNodo';
-import { ESTADO_BADGE, desdeHace, discoLibre } from '@shared/components/nodos/nodoUtils';
+import { ESTADO_BADGE, desdeHace, discoLibre, lecturaVieja } from '@shared/components/nodos/nodoUtils';
 import { aPlataforma } from '@shared/services/catalogoServicios';
 import { NODO_INTERNET, getHistorialNodo, seriesDeTemperatura } from '@shared/services/nodosService';
 import GraficaTemperaturas from '@shared/components/nodos/GraficaTemperaturas';
@@ -43,6 +43,7 @@ export default function NodoDetalleModal({ nodo, open, onClose, contenedor }) {
     if (!nodo) return null;
 
     const host = nodo.host || {};
+    const edad = lecturaVieja(host);
     const servicios = (nodo.servicios || []).map(aPlataforma);
     const contenedores = nodo.contenedores || [];
     const puertos = nodo.puertos || [];
@@ -128,7 +129,10 @@ export default function NodoDetalleModal({ nodo, open, onClose, contenedor }) {
                     />
                 ) : (
                     <div>
-                        <TituloSeccion texto="Recursos" />
+                        <TituloSeccion
+                            texto="Recursos"
+                            nota={edad && `última lectura ${edad}`}
+                        />
                         <Space orientation="vertical" size={8} style={{ width: '100%' }}>
                             <div style={{
                                 display: 'grid',

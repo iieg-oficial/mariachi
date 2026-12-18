@@ -2,7 +2,7 @@ name: CI
 
 on:
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', '.gitignore', 'LICENSE']
+    branches: [staging]
 
 concurrency:
   group: ci-${{ github.ref }}

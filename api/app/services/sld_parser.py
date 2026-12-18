@@ -170,7 +170,15 @@ def _parse_filter(filter_elem: ET.Element) -> dict[str, Any]:
 
     equal_node = target_parent.find(_t("ogc:PropertyIsEqualTo"))
     if equal_node is not None:
-        value = _to_number(_text(equal_node.find(_t("ogc:Literal"))))
+        literal = _text(equal_node.find(_t("ogc:Literal")))
+        try:
+            value = _to_number(literal)
+        except ValueError:
+            return {
+                "kind": "category",
+                "attribute": _text(equal_node.find(_t("ogc:PropertyName"))),
+                "value": literal,
+            }
         return {
             "kind": "range",
             "attribute": _text(equal_node.find(_t("ogc:PropertyName"))),
@@ -552,6 +560,44 @@ def _parse_point(
         point=point,
         label=label,
     ), None
+
+
+def parse_categorized(xml_text: str) -> dict[str, Any] | None:
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return None
+    named = root.find(_t("sld:NamedLayer"))
+    user_style = named.find(_t("sld:UserStyle")) if named is not None else None
+    fts = user_style.find(_t("sld:FeatureTypeStyle")) if user_style is not None else None
+    if fts is None:
+        return None
+    attribute = ""
+    categorias: list[str] = []
+    colors: list[str] = []
+    for rule in fts.findall(_t("sld:Rule")):
+        filter_elem = rule.find(_t("ogc:Filter"))
+        if filter_elem is None:
+            return None
+        finfo = _parse_filter(filter_elem)
+        if finfo["kind"] == "null":
+            continue
+        symbolizers = _parse_polygon_symbolizers(rule)
+        if finfo["kind"] != "category" or not symbolizers or "fill" not in symbolizers[0]:
+            return None
+        attribute = attribute or finfo["attribute"]
+        categorias.append(finfo["value"])
+        colors.append(symbolizers[0]["fill"])
+    if len(categorias) < 2:
+        return None
+    return {
+        "layer_name": _text(named.find(_t("sld:Name"))),
+        "style_title": _text(user_style.find(_t("sld:Title"))),
+        "style_abstract": _text(user_style.find(_t("sld:Abstract"))),
+        "attribute": attribute,
+        "categorias": categorias,
+        "colors": colors,
+    }
 
 
 def parse_sld(xml_text: str) -> ParseResult:

@@ -2,6 +2,7 @@ from app.core.database import Base
 from app.models.acervo import AcervoFile, AcervoFolder
 from app.models.acervo_bucket import AcervoBucket
 from app.models.actividad_log import ActividadLog
+from app.models.asistente_consulta import AsistenteConsulta
 from app.models.borrador import Borrador
 from app.models.colibri_route import ColibriRoute
 from app.models.direccion_organizacional import DireccionOrganizacional
@@ -50,6 +51,7 @@ from app.models.source_app import SourceApp
 from app.models.user import Usuario
 
 __all__ = [
+    "AsistenteConsulta",
     "MedicionDoc",
     "PipelineDoc",
     "ReadmeDoc",

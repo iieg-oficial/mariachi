@@ -171,4 +171,13 @@ describe('NodoDetalleModal', () => {
         expect(screen.getByText(/Todo el tráfico público entra por aquí/)).toBeInTheDocument();
         expect(screen.getByText(':443')).toBeInTheDocument();
     });
+
+    it('muestra la edad de la lectura solo si el host dejo de reportar', () => {
+        const vieja = new Date(Date.now() - 12 * 60000).toISOString();
+        const { unmount } = montar({ ...NODO, host: { ...NODO.host, medido_en: vieja } });
+        expect(screen.getByText('última lectura hace 12 min')).toBeInTheDocument();
+        unmount();
+        montar({ ...NODO, host: { ...NODO.host, medido_en: new Date().toISOString() } });
+        expect(screen.queryByText(/última lectura/)).toBeNull();
+    });
 });
